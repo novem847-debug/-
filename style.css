@@ -1,0 +1,486 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: linear-gradient(135deg, #000a1a 0%, #0a0e27 50%, #001a33 100%);
+    color: #0ff;
+    font-family: 'Courier New', 'Courier', monospace;
+    font-weight: bold;
+    overflow: hidden;
+    height: 100vh;
+    position: relative;
+}
+
+/* Scanlines Effect */
+.scanlines {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 255, 255, 0.03) 0px,
+        rgba(0, 255, 255, 0.03) 1px,
+        transparent 1px,
+        transparent 2px
+    );
+    animation: scan 8s linear infinite;
+    z-index: 999;
+}
+
+@keyframes scan {
+    0% {
+        transform: translateY(0);
+    }
+    100% {
+        transform: translateY(10px);
+    }
+}
+
+/* HUD Container */
+.hud-container {
+    width: 100%;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(0,255,255,0.03)" stroke-width="0.5"/></pattern></defs><rect width="100" height="100" fill="%23000a1a"/><rect width="100" height="100" fill="url(%23grid)"/></svg>');
+}
+
+/* HUD Bars */
+.hud-bar {
+    background: linear-gradient(180deg, rgba(0, 255, 255, 0.1) 0%, transparent 100%);
+    border: 2px solid rgba(0, 255, 255, 0.3);
+    padding: 12px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    box-shadow: inset 0 0 20px rgba(0, 255, 255, 0.2), 0 0 30px rgba(0, 255, 255, 0.3);
+}
+
+.hud-bar.top {
+    border-bottom: 3px solid rgba(0, 255, 255, 0.5);
+}
+
+.hud-bar.bottom {
+    border-top: 3px solid rgba(0, 255, 255, 0.5);
+}
+
+.hud-left, .hud-center, .hud-right {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.hud-center {
+    flex: 1;
+    text-align: center;
+    color: #0ff;
+    text-shadow: 0 0 20px #0ff, 0 0 40px rgba(0, 255, 255, 0.5);
+    font-size: 16px;
+}
+
+.hud-label {
+    color: rgba(0, 255, 255, 0.6);
+    font-size: 11px;
+}
+
+.hud-value {
+    color: #0f0;
+    text-shadow: 0 0 10px #0f0;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+/* Main Content */
+.main-content {
+    flex: 1;
+    display: flex;
+    gap: 20px;
+    padding: 20px;
+    overflow: hidden;
+}
+
+/* Camera Section */
+.camera-section {
+    flex: 2;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.camera-frame {
+    position: relative;
+    width: 100%;
+    max-width: 600px;
+    aspect-ratio: 4/3;
+    background: #000;
+    border: 3px solid rgba(0, 255, 255, 0.6);
+    box-shadow: 
+        0 0 30px rgba(0, 255, 255, 0.4),
+        inset 0 0 30px rgba(0, 255, 255, 0.1);
+    overflow: hidden;
+}
+
+video, canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+}
+
+/* Frame Corners (HUD corners) */
+.frame-corner {
+    position: absolute;
+    width: 30px;
+    height: 30px;
+    border: 3px solid rgba(0, 255, 255, 0.8);
+    pointer-events: none;
+    z-index: 10;
+}
+
+.frame-corner.top-left {
+    top: -3px;
+    left: -3px;
+    border-right: none;
+    border-bottom: none;
+    box-shadow: -3px -3px 10px rgba(0, 255, 255, 0.5);
+}
+
+.frame-corner.top-right {
+    top: -3px;
+    right: -3px;
+    border-left: none;
+    border-bottom: none;
+    box-shadow: 3px -3px 10px rgba(0, 255, 255, 0.5);
+}
+
+.frame-corner.bottom-left {
+    bottom: -3px;
+    left: -3px;
+    border-right: none;
+    border-top: none;
+    box-shadow: -3px 3px 10px rgba(0, 255, 255, 0.5);
+}
+
+.frame-corner.bottom-right {
+    bottom: -3px;
+    right: -3px;
+    border-left: none;
+    border-top: none;
+    box-shadow: 3px 3px 10px rgba(0, 255, 255, 0.5);
+}
+
+/* Blinking Animation for Corners */
+@keyframes cornerBlink {
+    0%, 100% {
+        opacity: 1;
+        box-shadow: -3px -3px 10px rgba(0, 255, 255, 0.5);
+    }
+    50% {
+        opacity: 0.3;
+        box-shadow: -3px -3px 20px rgba(0, 255, 255, 0.2);
+    }
+}
+
+.frame-corner {
+    animation: cornerBlink 0.5s ease-in-out infinite;
+}
+
+/* Control Panel */
+.control-panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 280px;
+}
+
+.control-section {
+    background: linear-gradient(135deg, rgba(0, 255, 255, 0.05) 0%, rgba(0, 0, 255, 0.05) 100%);
+    border: 2px solid rgba(0, 255, 255, 0.4);
+    padding: 20px;
+    border-radius: 0;
+    box-shadow: 0 0 20px rgba(0, 255, 255, 0.2);
+}
+
+.section-title {
+    font-size: 13px;
+    color: #0ff;
+    text-shadow: 0 0 15px #0ff;
+    margin-bottom: 15px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border-bottom: 2px solid rgba(0, 255, 255, 0.3);
+    padding-bottom: 8px;
+}
+
+/* Neon Button */
+.neon-button {
+    width: 100%;
+    padding: 12px 20px;
+    margin: 8px 0;
+    border: 2px solid;
+    background: transparent;
+    color: white;
+    font-family: 'Courier New', monospace;
+    font-weight: bold;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    cursor: pointer;
+    position: relative;
+    transition: all 0.3s ease;
+    text-shadow: 0 0 10px currentColor;
+    box-shadow: 0 0 10px currentColor;
+}
+
+.neon-button.green {
+    border-color: #0f0;
+    color: #0f0;
+}
+
+.neon-button.green:hover:not(:disabled) {
+    background: rgba(0, 255, 0, 0.2);
+    box-shadow: 0 0 20px #0f0, inset 0 0 20px rgba(0, 255, 0, 0.1);
+    text-shadow: 0 0 20px #0f0;
+}
+
+.neon-button.green:active:not(:disabled) {
+    transform: scale(0.95);
+}
+
+.neon-button.red {
+    border-color: #ff0055;
+    color: #ff0055;
+}
+
+.neon-button.red:hover:not(:disabled) {
+    background: rgba(255, 0, 85, 0.2);
+    box-shadow: 0 0 20px #ff0055, inset 0 0 20px rgba(255, 0, 85, 0.1);
+    text-shadow: 0 0 20px #ff0055;
+}
+
+.neon-button.red:active:not(:disabled) {
+    transform: scale(0.95);
+}
+
+.neon-button:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+/* Status Display */
+.status-display {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    font-size: 12px;
+}
+
+.status-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    background: rgba(0, 255, 255, 0.05);
+    border-left: 3px solid rgba(0, 255, 255, 0.5);
+    letter-spacing: 1px;
+}
+
+.status-value {
+    font-weight: bold;
+    text-shadow: 0 0 10px currentColor;
+}
+
+.status-value.active {
+    color: #0f0;
+}
+
+.status-value.warning {
+    color: #ff0;
+}
+
+.status-value.error {
+    color: #f00;
+}
+
+/* Winner Modal */
+.winner-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.8);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    backdrop-filter: blur(5px);
+}
+
+.winner-modal.active {
+    display: flex;
+}
+
+.winner-content {
+    position: relative;
+    text-align: center;
+}
+
+.winner-text {
+    font-size: 80px;
+    font-weight: bold;
+    color: #0ff;
+    text-shadow: 
+        0 0 20px #0ff,
+        0 0 40px #0ff,
+        0 0 60px rgba(0, 255, 255, 0.8);
+    letter-spacing: 3px;
+    animation: glitch 0.5s ease-in-out infinite, textPulse 1s ease-in-out infinite;
+    font-family: 'Courier New', monospace;
+}
+
+.winner-glow {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, rgba(0, 255, 255, 0.3) 0%, transparent 70%);
+    border-radius: 50%;
+    filter: blur(30px);
+    animation: glowPulse 1s ease-in-out infinite;
+    z-index: -1;
+}
+
+@keyframes glitch {
+    0%, 100% {
+        text-shadow: 
+            0 0 20px #0ff,
+            0 0 40px #0ff,
+            0 0 60px rgba(0, 255, 255, 0.8);
+        transform: translate(0, 0);
+    }
+    25% {
+        text-shadow: 
+            -3px 0 10px #f0f,
+            3px 0 10px #0ff;
+        transform: translate(-2px, 2px);
+    }
+    50% {
+        text-shadow: 
+            3px 0 10px #0f0,
+            -3px 0 10px #0ff;
+        transform: translate(2px, -2px);
+    }
+    75% {
+        text-shadow: 
+            0 0 20px #0ff,
+            0 0 40px #0ff,
+            0 0 60px rgba(0, 255, 255, 0.8);
+        transform: translate(0, 0);
+    }
+}
+
+@keyframes textPulse {
+    0%, 100% {
+        font-size: 80px;
+        opacity: 1;
+    }
+    50% {
+        font-size: 85px;
+        opacity: 0.9;
+    }
+}
+
+@keyframes glowPulse {
+    0%, 100% {
+        width: 400px;
+        height: 400px;
+        opacity: 0.3;
+    }
+    50% {
+        width: 500px;
+        height: 500px;
+        opacity: 0.5;
+    }
+}
+
+/* Face Detection Box */
+canvas {
+    position: absolute;
+}
+
+.face-box {
+    position: absolute;
+    border: 3px solid rgba(0, 255, 0, 0.8);
+    box-shadow: 0 0 20px rgba(0, 255, 0, 0.6);
+    pointer-events: none;
+}
+
+.face-box.selected {
+    border: 3px solid rgba(0, 255, 255, 0.8);
+    box-shadow: 
+        0 0 20px rgba(0, 255, 255, 0.6),
+        0 0 40px rgba(0, 255, 255, 0.4);
+    animation: selectedPulse 0.5s ease-in-out;
+}
+
+@keyframes selectedPulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.1);
+    }
+}
+
+/* Responsive Design */
+@media (max-width: 1200px) {
+    .main-content {
+        flex-direction: column;
+    }
+
+    .camera-section {
+        flex: 1;
+    }
+
+    .control-panel {
+        flex: 1;
+        flex-direction: row;
+        min-width: unset;
+    }
+}
+
+@media (max-width: 768px) {
+    .hud-bar {
+        flex-wrap: wrap;
+        gap: 10px;
+        font-size: 11px;
+    }
+
+    .main-content {
+        padding: 10px;
+        gap: 10px;
+    }
+
+    .winner-text {
+        font-size: 48px;
+    }
+
+    .winner-glow {
+        width: 250px;
+        height: 250px;
+    }
+}

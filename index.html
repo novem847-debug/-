@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyborg Lucky Draw - Face Detection</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="scanlines"></div>
+    
+    <div class="hud-container">
+        <!-- Top HUD Bar -->
+        <div class="hud-bar top">
+            <div class="hud-left">
+                <span class="hud-label">SYSTEM STATUS</span>
+                <span class="hud-value">ONLINE</span>
+            </div>
+            <div class="hud-center">CYBORG FACIAL RECOGNITION v4.2</div>
+            <div class="hud-right">
+                <span class="hud-label">TARGETS</span>
+                <span class="hud-value" id="targetCount">0</span>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Camera Section -->
+            <div class="camera-section">
+                <div class="camera-frame">
+                    <video id="videoFeed" autoplay playsinline muted></video>
+                    <canvas id="canvas"></canvas>
+                    <div class="frame-corner top-left"></div>
+                    <div class="frame-corner top-right"></div>
+                    <div class="frame-corner bottom-left"></div>
+                    <div class="frame-corner bottom-right"></div>
+                </div>
+            </div>
+
+            <!-- Control Panel -->
+            <div class="control-panel">
+                <div class="control-section">
+                    <h2 class="section-title">SCAN CONTROL</h2>
+                    <button id="startBtn" class="neon-button green">เริ่มสแกนเป้าหมาย</button>
+                    <button id="stopBtn" class="neon-button red" disabled>หยุดสแกน</button>
+                </div>
+
+                <div class="control-section">
+                    <h2 class="section-title">STATUS</h2>
+                    <div class="status-display">
+                        <div class="status-line">
+                            <span>CAMERA:</span>
+                            <span id="cameraStatus" class="status-value">INITIALIZING</span>
+                        </div>
+                        <div class="status-line">
+                            <span>DETECTION:</span>
+                            <span id="detectionStatus" class="status-value">READY</span>
+                        </div>
+                        <div class="status-line">
+                            <span>SELECTION:</span>
+                            <span id="selectionStatus" class="status-value">STANDBY</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom HUD Bar -->
+        <div class="hud-bar bottom">
+            <div class="hud-left">
+                <span class="hud-label">RESOLUTION</span>
+                <span class="hud-value" id="resolution">1920x1080</span>
+            </div>
+            <div class="hud-center">NEURAL NETWORK ACTIVE</div>
+            <div class="hud-right">
+                <span class="hud-label">ACCURACY</span>
+                <span class="hud-value">99.8%</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Winner Announcement Modal -->
+    <div class="winner-modal" id="winnerModal">
+        <div class="winner-content">
+            <div class="winner-text" id="winnerText">คุณคือผู้ถูกเลือก</div>
+            <div class="winner-glow"></div>
+        </div>
+    </div>
+
+    <!-- Audio Effect -->
+    <audio id="sfxAudio" preload="auto">
+        <source src="sfx.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- TensorFlow.js and face-api.js -->
+    <script async src="https://cdnjs.cloudflare.com/ajax/libs/tensorflow.js/3.21.0/tf.min.js"></script>
+    <script async src="https://cdnjs.cloudflare.com/ajax/libs/face-api.js/0.22.2/face-api.min.js"></script>
+    
+    <script src="script.js"></script>
+</body>
+</html>
